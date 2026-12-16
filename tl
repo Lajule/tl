@@ -8,7 +8,7 @@ abort() {
 }
 
 div() {
-  local script
+	local script
 	script='import sys; print(f"{float(sys.argv[1]) / float(sys.argv[2]):.2f}")'
 	python3 -c "${script}" "$1" "$2"
 }
