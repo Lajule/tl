@@ -80,7 +80,7 @@ if [[ -f ${tlfile} ]] && (( silent == 0 )); then
 	previous="$(date +%s)"
 
 	for (( i=0; i<${#lines[@]}; i++ )); do
-		read -r -d ' ' label timestamp <<< "${lines[$i]}"
+		read -r label timestamp <<< "${lines[$i]}"
 		value=$(( previous - timestamp ))
 		old="${logs[${label}]}"
 		if [[ -n ${old} ]]; then
