@@ -8,40 +8,24 @@ abort() {
 }
 
 div() {
-	local script
-	script='import sys; print(f"{float(sys.argv[1]) / float(sys.argv[2]):.2f}")'
+	local script='import sys; print(f"{float(sys.argv[1]) / float(sys.argv[2]):.2f}")'
 	python3 -c "${script}" "$1" "$2"
 }
 
-seconds() {
-	echo "$1"
-}
-
-minutes() {
-	div "$1" 60
-}
-
-hours() {
-	div "$1" 3600
-}
-
-days() {
-	div "$1" 86400
-}
-
-weeks() {
-	div "$1" 604800
-}
+seconds() { echo "$1"; }
+minutes() { div "$1" 60; }
+hours() { div "$1" 3600; }
+days() { div "$1" 86400; }
+weeks() { div "$1" 604800; }
 
 humanize() {
-	local -i weeks=$(( $1 / 604800 ))
-	local -i days=$(( ($1 / 86400) - (($1 / 604800) * 7) ))
-	local -i hours=$(( ($1 / 3600) - (($1 / 86400) * 24) ))
-	local -i minutes=$(( ($1 / 60) - (($1 / 3600) * 60) ))
-	local -i seconds=$(( $1 - (($1 / 60) * 60) ))
+	declare -i weeks=$(( $1 / 604800 ))
+	declare -i days=$(( ($1 / 86400) - (($1 / 604800) * 7) ))
+	declare -i hours=$(( ($1 / 3600) - (($1 / 86400) * 24) ))
+	declare -i minutes=$(( ($1 / 60) - (($1 / 3600) * 60) ))
+	declare -i seconds=$(( $1 - (($1 / 60) * 60) ))
 	if (( weeks > 0 )); then
-		printf '%dw %dd %dh %dm %ds\n' ${weeks} ${days} ${hours} ${minutes} \
-			${seconds}
+		printf '%dw %dd %dh %dm %ds\n' ${weeks} ${days} ${hours} ${minutes} ${seconds}
 	elif (( days > 0 )); then
 		printf '%dd %dh %dm %ds\n' ${days} ${hours} ${minutes} ${seconds}
 	elif (( hours > 0 )); then
@@ -79,27 +63,27 @@ if (( reset == 1 )); then
 fi
 
 if (( $# > 0 )); then
-	if [[ ! "$1" =~ ^[[:alnum:]]+$ ]]; then
+	if [[ ! $1 =~ ^[[:alnum:]]+$ ]]; then
 		abort "invalid label: $1."
 	fi
 
-	if [[ ! -f "${tlfile}" ]]; then
+	if [[ ! -f ${tlfile} ]]; then
 		touch "${tlfile}"
 	fi
 
 	printf '%s %d\n%s' "$1" "$(date +%s)" "$(<"${tlfile}")" >"${tlfile}"
 fi
 
-if [[ -f "${tlfile}" ]] && (( silent == 0 )); then
+if [[ -f ${tlfile} ]] && (( silent == 0 )); then
 	declare -A logs
-	readarray -t lines <"${tlfile}"
+	mapfile -t lines <"${tlfile}"
 	previous="$(date +%s)"
 
 	for (( i=0; i<${#lines[@]}; i++ )); do
-		IFS=' ' read -r label timestamp <<< "${lines[$i]}"
+		read -r -d ' ' label timestamp <<< "${lines[$i]}"
 		value=$(( previous - timestamp ))
 		old="${logs[${label}]}"
-		if [[ -n "${old}" ]]; then
+		if [[ -n ${old} ]]; then
 			logs[${label}]=$(( old + value ))
 		else
 			logs[${label}]=$(( value ))
